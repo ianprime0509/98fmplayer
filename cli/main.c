@@ -145,7 +145,7 @@ static int mc_sys_write(void *file, void *data, uint16_t n, void *user_data) {
 
 PMDC_NORETURN static void mc_sys_exit(int status, void *user_data) {
   struct mc_sys_context *ctx = user_data;
-  longjmp(ctx->exit_jmp_buf, status + 1);
+  longjmp(ctx->exit_jmp_buf, status);
 }
 
 static char *mc_sys_getenv(const char *name, void *user_data) {
@@ -241,36 +241,33 @@ static int compile(char **filename) {
   mc.sys = &mc_sys;
   mc.user_data = &mc_sys_ctx;
   mc_init(&mc);
-  switch (setjmp(mc_sys_ctx.exit_jmp_buf)) {
-  case 0:
+  if (setjmp(mc_sys_ctx.exit_jmp_buf) == 0) {
     mc_main(&mc, *filename);
-    break;
-  case 1:
-    if (dirname) {
-      size_t dirname_len = strlen(dirname);
-      size_t m_file_len = strlen(mc.m_filename);
-      *filename = malloc(dirname_len + 1 + m_file_len + 1);
-      if (!*filename) {
-        perror("");
-        closedir(dir);
-        return 1;
-      }
-      memcpy(*filename, dirname, dirname_len);
-      (*filename)[dirname_len] = '/';
-      memcpy(*filename + dirname_len + 1, mc.m_filename, m_file_len);
-      (*filename)[dirname_len + 1 + m_file_len] = 0;
-    } else {
-      *filename = strdup(mc.m_filename);
-      if (!*filename) {
-        perror("");
-        return 1;
-      }
-    }
-    break;
-  default:
+  } else {
     fprintf(stderr, "MML compilation failed\n");
     if (dir) closedir(dir);
     return 1;
+  }
+
+  if (dirname) {
+    size_t dirname_len = strlen(dirname);
+    size_t m_file_len = strlen(mc.m_filename);
+    *filename = malloc(dirname_len + 1 + m_file_len + 1);
+    if (!*filename) {
+      perror("");
+      closedir(dir);
+      return 1;
+    }
+    memcpy(*filename, dirname, dirname_len);
+    (*filename)[dirname_len] = '/';
+    memcpy(*filename + dirname_len + 1, mc.m_filename, m_file_len);
+    (*filename)[dirname_len + 1 + m_file_len] = 0;
+  } else {
+    *filename = strdup(mc.m_filename);
+    if (!*filename) {
+      perror("");
+      return 1;
+    }
   }
 
   if (dir) closedir(dir);

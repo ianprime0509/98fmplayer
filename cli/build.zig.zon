@@ -6,8 +6,8 @@
     .paths = .{""},
     .dependencies = .{
         .pmdc = .{
-            .url = "git+https://github.com/ianprime0509/pmdc?ref=main#977484113419dd8cb253b4b04ec74aa3da802888",
-            .hash = "pmdc-0.0.0-hzvMArr1AgBf6S_XmLAqNGMt7cmIxHmOU2V8R9ddZ9XH",
+            .url = "git+https://github.com/ianprime0509/pmdc?ref=main#27d114d55ba747bf5b63f4e92b32bdd85f143ce6",
+            .hash = "pmdc-0.0.0-hzvMApt3CQDNxYkxTBAiimdb3WR_voASSh5QxTCm5kGm",
         },
         .sdl = .{
             .url = "git+https://github.com/castholm/SDL?ref=v0.6.1+3.4.20#ce475292f172d506468218f939ef607d9be5e083",
